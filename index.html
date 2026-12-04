@@ -91,6 +91,18 @@
   .c .lgl{font-size:11.5px;margin-top:8px;color:var(--ink)}
 
   /* viewer */
+  .turntable{position:relative;height:520px;border:1.5px solid var(--ink);border-radius:16px;overflow:hidden;
+             background:radial-gradient(80% 70% at 50% 30%,#fbf6ea,#e6dcc8 70%,#d7cbb4);perspective:1400px}
+  .platform{position:absolute;left:50%;bottom:52px;transform:translateX(-50%) rotateX(72deg);
+            width:420px;height:420px;border-radius:50%;
+            background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.55),rgba(120,95,55,.12) 60%,transparent 72%);
+            border:1px solid rgba(24,19,17,.12)}
+  .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform .7s ease}
+  .ch{position:absolute;left:-90px;top:-200px;width:180px;text-align:center;backface-visibility:hidden;
+      -webkit-backface-visibility:hidden}
+  .ch img{height:300px;width:auto;display:block;margin:0 auto;
+          filter:drop-shadow(0 14px 12px rgba(60,48,32,.22))}
+  .ch .nm{display:block;margin-top:4px;font-size:12px;letter-spacing:.06em;font-weight:600}
   .viewer{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
   .vstage{position:relative;height:480px;border:1.5px solid var(--ink);border-radius:16px;overflow:hidden;
           background:radial-gradient(80% 70% at 50% 30%,#fbf6ea,#e6dcc8 70%,#d7cbb4);perspective:1400px}
@@ -147,7 +159,7 @@
       <a href="#characters">Characters</a>
       <a href="#scenes">Scenes</a>
       <a href="#carriers">Carriers</a>
-      <a href="#viewer">3D</a>
+      <a href="#viewer">Family</a>
       <a href="#compliance">Compliance</a>
     </nav>
   </div>
@@ -284,48 +296,47 @@
 
   <section id="viewer" class="alt">
     <div class="wrap">
-      <h2>Rotate the tote</h2>
-      <p class="sub">A concept preview, not a production 3D file. Drag to turn, or use the buttons.</p>
+      <h2>Rotate the family</h2>
+      <p class="sub">The characters are the object, not the merchandise. Drag the stage, or pick a robot — each one
+        comes forward in turn. Concept preview, not a production 3D model.</p>
       <div class="viewer">
         <div>
-          <div class="vstage" id="vstage">
-            <div class="floor"></div>
-            <div class="product" id="product">
-              <div class="face front">
-                <div class="handle"></div>
-                <div class="fart">
-                  <img src="./assets/LC_CHI-transparent.png" alt="Official LC lockup">
-                  <div class="dots">
-                    <i style="background:var(--echo)"></i><i style="background:var(--spark)"></i>
-                    <i style="background:var(--link)"></i><i style="background:var(--voyage)"></i>
-                  </div>
-                </div>
-                <div class="fcap">LC SOUVENIR 2026 · PROPOSAL</div>
+          <div class="turntable" id="tstage">
+            <div class="platform"></div>
+            <div class="ring" id="ring">
+              <div class="ch" style="transform:rotateY(0deg) translateZ(250px)">
+                <img src="./assets/characters/echo.png" alt="Echo">
+                <span class="nm" style="color:var(--echo)">Echo</span>
               </div>
-              <div class="face back">
-                <div class="handle"></div>
-                <img class="bgrp" src="./assets/lc-buddy-squad-v5-base.png" alt="Family scene">
-                <div class="bn">
-                  <span>Echo</span><span>Spark</span><span>Link</span><span>Voyage</span>
-                </div>
-                <img class="blk" src="./assets/LC_CHI-transparent.png" alt="Official LC lockup">
+              <div class="ch" style="transform:rotateY(90deg) translateZ(250px)">
+                <img src="./assets/characters/spark.png" alt="Spark">
+                <span class="nm" style="color:var(--spark)">Spark</span>
+              </div>
+              <div class="ch" style="transform:rotateY(180deg) translateZ(250px)">
+                <img src="./assets/characters/link.png" alt="Link">
+                <span class="nm" style="color:var(--link)">Link</span>
+              </div>
+              <div class="ch" style="transform:rotateY(270deg) translateZ(250px)">
+                <img src="./assets/characters/voyage.png" alt="Voyage">
+                <span class="nm" style="color:var(--voyage)">Voyage</span>
               </div>
             </div>
           </div>
           <div class="vctl">
-            <button id="vauto" class="on">Auto-rotate</button>
-            <button id="vfront">Front</button>
-            <button id="vback">Back</button>
+            <button id="tauto" class="on">Auto-rotate</button>
+            <button data-i="0">Echo</button>
+            <button data-i="1">Spark</button>
+            <button data-i="2">Link</button>
+            <button data-i="3">Voyage</button>
           </div>
           <p class="hint">Drag the stage to rotate manually.</p>
         </div>
         <div class="panel">
-          <h3>Why split it</h3>
-          <p>From three metres, the front has to answer one question: whose object is this? A large lockup and four
-            dots do that faster than a crowd of characters. Up close, the back earns the second look with the family
-            scene and the capability names.</p>
-          <p>This is not the rejected “tiny chest logo + big back print” template: the front mark is the main visual,
-            not a badge, and the 3D view shows both faces so the back is never hidden.</p>
+          <h3>Why the characters turn</h3>
+          <p>A bag rotates to show its front and back. A character rotates to show that it is <em>designed</em> —
+            head, torso, antenna, prop and accent read as one object from every angle.</p>
+          <p>Use this turntable for review and for the submission page; the carrier boards stay flat where the
+            material matters.</p>
         </div>
       </div>
     </div>
@@ -431,19 +442,21 @@
       </div>
     </article>`).join('');
 
-  // viewer
-  const product = document.getElementById('product');
-  const autoBtn = document.getElementById('vauto');
+  // family turntable
+  const ring = document.getElementById('ring');
+  const autoBtn = document.getElementById('tauto');
   let angle = 0, auto = true;
-  function render(){ product.style.transform = `rotateX(6deg) rotateY(${angle}deg)`; }
-  function tick(){ if(auto){ angle += 0.28; render(); } requestAnimationFrame(tick); }
+  function render(){ ring.style.transform = `rotateY(${angle}deg)`; }
+  function tick(){ if(auto){ angle -= 0.22; render(); } requestAnimationFrame(tick); }
   autoBtn.onclick = () => { auto = !auto; autoBtn.classList.toggle('on', auto); };
-  document.getElementById('vfront').onclick = () => { auto=false; autoBtn.classList.remove('on'); angle=0; render(); };
-  document.getElementById('vback').onclick = () => { auto=false; autoBtn.classList.remove('on'); angle=180; render(); };
-  const st = document.getElementById('vstage');
+  document.querySelectorAll('.vctl [data-i]').forEach(b => {
+    b.onclick = () => { auto = false; autoBtn.classList.remove('on');
+      angle = -Number(b.dataset.i) * 90; render(); };
+  });
+  const st = document.getElementById('tstage');
   let drag=false,sx=0,sa=0;
   st.addEventListener('pointerdown',e=>{drag=true;auto=false;autoBtn.classList.remove('on');sx=e.clientX;sa=angle;st.setPointerCapture(e.pointerId);});
-  st.addEventListener('pointermove',e=>{if(!drag)return;angle=sa+(e.clientX-sx)*0.6;render();});
+  st.addEventListener('pointermove',e=>{if(!drag)return;angle=sa+(e.clientX-sx)*0.5;render();});
   st.addEventListener('pointerup',()=>{drag=false;});
   render(); tick();
 </script>

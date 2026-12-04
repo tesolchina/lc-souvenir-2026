@@ -34,5 +34,5 @@ redrawn or released as an editable asset.
 - Four characters.
 - Six scenes (generated from the `SCENES` array in the script).
 - Front/back split and carrier grid.
-- Rotatable tote preview (CSS 3D).
+- Rotatable **family** turntable (CSS 3D): the four characters orbit; the tote is not the 3D object.
 - Compliance rules and v5 → v6 changelog.

@@ -1,6 +1,6 @@
 # LC Buddy Squad — souvenir system (concept page)
 
-English edition, v6.1 · 2026-12-04
+English edition, current · 2026-12-11
 
 Published: https://tesolchina.github.io/lc-souvenir-2026/
 
@@ -10,29 +10,32 @@ redrawn or released as an editable asset.
 
 ## What this page is for
 
-- A reference implementation of the v6 direction: scenes instead of a four-character row; tote and tee
-  split into a simple front and a family-scene back.
-- English-only copy that can be lifted into the main FE solution page.
+- The public, login-free mirror of the entry: same content as the Doubao preview page, served from
+  GitHub Pages so reviewers can open it from any browser.
+- v7 direction: clean front, full lockup on the torso back panel; the seal is worn as a chest insignia
+  on the enamel pin set only.
+- Chat sticker pack in layout B: loose bilingual type beside the character, no bubble frame.
+- Rotatable family turntable (WebGL / Three.js, vendored locally, CSS fallback if WebGL is unavailable).
 
 ## How to update
 
-1. Edit `index.html` (self-contained CSS and JS).
-2. Keep asset paths relative: `./assets/...`.
+1. Treat `web-entry/` in `simongtd` as the source of truth; this folder is a copy of its `index.html`
+   and `assets/`.
+2. Keep asset paths relative: `assets/...`.
 3. Commit to `master`; GitHub Pages rebuilds automatically.
 4. Check the live URL after ~1 minute.
 
 ## Assets
 
-- `assets/lc-buddy-squad-v5-base.png` — family reference artwork.
-- `assets/LC_CHI-transparent.png` — official lockup used for layout. **Do not reuse elsewhere**; it is
-  the institution's mark, reproduced here only to show integration in this proposal.
+- `assets/pins.jpg` — enamel pin set, seal chest insignia.
+- `assets/chat/` — 8 chat stickers (1024² transparent) plus `sticker-sheet.jpg`.
+- `assets/characters/` — transparent character cut-outs.
+- `assets/logo-transparent.png` / `assets/logo.png` — official lockup used for layout. **Do not reuse
+  elsewhere**; it is the institution's mark, reproduced here only to show integration in this proposal.
 
 ## Structure
 
-- Hero + the shift from v5.
-- Identity system (three channels, size thresholds).
-- Four characters.
-- Six scenes (generated from the `SCENES` array in the script).
-- Front/back split and carrier grid.
-- Rotatable **family** turntable (CSS 3D): the four characters orbit; the tote is not the 3D object.
-- Compliance rules and v5 → v6 changelog.
+- Overview, concept, souvenirs (hash routes: `#overview`, `#concept`, `#souvenirs`).
+- Identity system and size thresholds; four characters; carrier grid.
+- Rotatable **family** turntable: the four characters orbit; the tote is not the 3D object.
+- Compliance rules and open items pending LC confirmation.

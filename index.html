@@ -62,6 +62,12 @@ h3{font-size:16px;margin-bottom:8px}
 /* 纪念品卡 */
 .tier-label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:28px 0 14px}
 .tier-label::before{content:"";width:28px;height:2px;background:var(--red)}
+  .eco-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0 26px}
+  .eco-row figure{background:#fff;border-radius:18px;padding:14px 12px 16px;text-align:center;box-shadow:0 6px 20px rgba(24,19,17,.06)}
+  .eco-row img{height:150px;width:auto;object-fit:contain}
+  .eco-row figcaption{margin-top:8px;font-size:13px}
+  .eco-row figcaption b{display:block;font-size:14px}
+  .eco-row figcaption span{color:var(--muted);font-size:12px}
 .artefact{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
 .artefact img{border-radius:14px;width:100%}
 .artefact h3{font-size:17px}
@@ -126,6 +132,7 @@ ul.plain{padding-left:18px;font-size:14.5px;display:grid;gap:8px}
     <a href="#overview" class="active"><span class="num">01</span> Overview</a>
     <a href="#concept"><span class="num">02</span> Concept &amp; Prototype</a>
     <a href="#souvenirs"><span class="num">03</span> Souvenirs</a>
+    <a href="#ecosystem"><span class="num">04</span> One Ecosystem</a>
   </nav>
   <div class="side-note">Concept renders; final artwork overlays the vector master. Naming and production details pending LC confirmation.</div>
 </aside>
@@ -302,7 +309,7 @@ ul.plain{padding-left:18px;font-size:14.5px;display:grid;gap:8px}
     <button data-i="3" class="ghost">Voyage</button>
     <button id="tback" class="ghost">Back</button>
     <button id="tfront" class="ghost">Front</button>
-    <span class="tt-hint">Drag to rotate the family</span>
+    <span class="tt-hint">Drag a character to spin that one, or drag the background to orbit the family</span>
   </div>
 </section>
 
@@ -318,10 +325,10 @@ ul.plain{padding-left:18px;font-size:14.5px;display:grid;gap:8px}
       <img src="assets/notebook.jpg" alt="Hardcover notebook prototype">
       <div>
         <h3>Hardcover Notebook</h3>
-        <div class="meta">Guest gift · ceremony keepsake · institutional exchange ｜ Single-character cover (Echo for the first run)</div>
-        <p>Restrained cover: cream paper, thin frame and dotted accent colour blocks; inner pages can carry four-character divider pages, with a set of four books each featuring one character.</p>
+        <div class="meta">Guest gift · ceremony keepsake · institutional exchange ｜ Cover + open spread, single character per book (Echo for the first run)</div>
+        <p>Cover: cream cloth, blind-embossed frame, one character and its bilingual name. The open spread is where the piece earns its place — the left page carries the character, the right page is a <b>Language Exchange</b> template with ruled prompts (<i>a word I learned · a phrase I can now say · someone I met here</i>), so the notebook is a working tool for the exchange it commemorates, not just a decorated cover.</p>
         <div class="just"><b>Justification:</b> Writing and expression are the LC's core activities, so a notebook maps directly onto the learning context; durable binding keeps it long-term, with a finish suited to visiting guests, partner institutions and ceremony gifts.</div>
-        <div class="logo-tag"><b>Logo:</b> Full lockup in the cover header; no badge on the character itself. The plush-style single-character variant uses the back-panel treatment.</div>
+        <div class="logo-tag"><b>Logo:</b> Front cover stays clean — character and name only. The full lockup sits on the back cover, centred and scaled to one-third of the cover width, with clear space all round.</div>
       </div>
     </div>
 
@@ -354,11 +361,15 @@ ul.plain{padding-left:18px;font-size:14.5px;display:grid;gap:8px}
     <div class="card artefact">
       <img src="assets/tee.jpg" alt="T-shirt prototype">
       <div>
-        <h3>T-shirt</h3>
-        <div class="meta">Competition teams · clubs · event days ｜ Lineup and single-character layouts</div>
-        <p>Casual cotton; a lineup version for unified event-day wear and a single-character version for group-based distribution; the character scales to 60–70% of chest width.</p>
+        <h3>T-shirt (4 colourways)</h3>
+        <div class="meta">Competition teams · clubs · event days ｜ One character per shirt, four shirts to a set</div>
+        <p>One robot per shirt, never four — so each shirt reads at a glance and the set works as a collectible. Each front carries the character plus one line of bilingual copy that doubles as a classroom phrase (Hello! / 你好 · Good idea! / 好主意 · Nice to meet you / 幸會 · Keep going! / 前程似錦), set in the character's accent colour. The front is otherwise unmarked; the full lockup is printed on the back below the collar.</p>
+        <div style="display:flex;gap:14px;align-items:center;margin:8px 0 10px">
+          <img src="assets/tee-back.jpg" alt="T-shirt back with LC full lockup" style="max-width:200px;border-radius:12px">
+          <span style="font-size:12.5px;color:var(--muted);max-width:220px">Back view: the full lockup sits centred below the collar — the only place the mark appears on the garment.</span>
+        </div>
         <div class="just"><b>Justification:</b> Worn visibility — the friendly, youthful characters suit classroom activities, competition teams and everyday club wear; cost is controlled and production scales well.</div>
-        <div class="logo-tag"><b>Logo:</b> Full lockup in base or header treatment; no badge on the character itself; the T-shirt back can carry the back-panel lockup.</div>
+        <div class="logo-tag"><b>Logo:</b> Front clean; full lockup on the back, centred under the collar at ≥35 mm print width (≥20 mm for embroidery). Four shirts, four accents — same design DNA, different character.</div>
       </div>
     </div>
 
@@ -377,10 +388,10 @@ ul.plain{padding-left:18px;font-size:14.5px;display:grid;gap:8px}
       <img src="assets/stickers.jpg" alt="Sticker sheet prototype">
       <div>
         <h3>Sticker Sheet</h3>
-        <div class="meta">Everyday decoration · arrival gift · giveaway ｜ Full-body character stickers + four-colour star symbols</div>
-        <p>Die-cut with a border; for notebooks, water bottles, journals and laptops; the symbol stickers carry over the four-character accent system.</p>
+        <div class="meta">Everyday decoration · arrival gift · giveaway ｜ 8 die-cut stickers, two phrases per character</div>
+        <p>Each sticker pairs a full-body character with one bilingual phrase set beside it in the character's accent colour, on a soft tint of the same accent, inside a white die-cut border. Eight stickers cover greeting, thanks, idea, try, welcome, meeting, luck and encouragement — the same phrases as the chat pack, so the physical and digital sets read as one system.</p>
         <div class="just"><b>Justification:</b> Low barrier, high-frequency everyday use, reaching new and junior students; the cheapest way to spread the characters, suited to arrival gifts and giveaways.</div>
-        <div class="logo-tag"><b>Logo:</b> Full lockup in the top header band of the sheet; single small stickers do not repeat the badge.</div>
+        <div class="logo-tag"><b>Logo:</b> Full lockup once, at the top of the sheet; individual stickers rely on the character and the accent colour, never a mini badge.</div>
       </div>
     </div>
 
@@ -400,11 +411,43 @@ ul.plain{padding-left:18px;font-size:14.5px;display:grid;gap:8px}
     All images above are concept renders, not vector production sources; the master logo is overlaid in code / vector at final artwork and is not redrawn in generation. First-run selection, craft and unit pricing remain subject to budget and supplier sampling. Pending LC confirmation: approval to use the seal off the wordmark, reversed-out / monochrome masters, final naming, character range for speech bubbles, and final deliverable format.
   </div>
 </section>
+
+<section class="view" id="ecosystem">
+  <h1>One Ecosystem, Not a Box of Products</h1>
+  <p class="lead">The point of this entry is not four souvenirs. It is one family that behaves the same way on every surface — a shirt, a sticker, a pin, a notebook, a chat window, a 3D turntable. What travels between them is a fixed set of rules: the same character proportions, one accent colour per character, one bilingual voice, and one unvarying way of carrying the LC mark.</p>
+
+  <div class="eco-row">
+    <figure><img src="assets/characters/echo.png" alt="Echo"><figcaption><b>Echo · 言可</b><span>Listening &amp; speaking</span></figcaption></figure>
+    <figure><img src="assets/characters/spark.png" alt="Spark"><figcaption><b>Spark · 星火</b><span>Ideas &amp; curiosity</span></figcaption></figure>
+    <figure><img src="assets/characters/link.png" alt="Link"><figcaption><b>Link · 連橋</b><span>Bridging people</span></figcaption></figure>
+    <figure><img src="assets/characters/voyage.png" alt="Voyage"><figcaption><b>Voyage · 行遠</b><span>Growth over time</span></figcaption></figure>
+  </div>
+
+  <div class="grid" style="gap:22px">
+    <div class="card">
+      <h3>Four characters, one body plan</h3>
+      <p>Identical head-to-body ratio, screen face, ear pods and antenna logic. Only three things change: the antenna, the prop, and the accent. That is what lets a student recognise the family from a 2 cm pin or a 1 cm sticker without reading a word.</p>
+    </div>
+    <div class="card">
+      <h3>One identity rule, everywhere</h3>
+      <p>The full lockup is never redrawn, cut up or shrunk into a patch. It appears whole and legible: on the back of a shirt, the back cover of a notebook, the backing card of a pin set, the header of a sticker sheet. Fronts stay clean so the character carries the recognition; the mark confirms the institution on the second read.</p>
+    </div>
+    <div class="card">
+      <h3>One voice: English, 中文, and the phrases in between</h3>
+      <p>The same eight bilingual phrases run through the chat pack, the sticker sheet and the shirts, so a phrase a student sends in a group chat is the phrase on their friend's T-shirt. Multilingual here is not a slogan printed on the back — it is the same small vocabulary showing up across every carrier.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Why this matters for the LC:</b> a single memorable family scales cheaply — add a carrier, keep the rules. New cohorts, new partner institutions and future anniversary runs can extend the range without redesigning it, and every new item still reads as the same institution.
+  </div>
+</section>
+
 </main>
 </div>
 
 <script>
-// hash 路由：Overview / Concept / Souvenirs
+// hash 路由：Overview / Concept / Souvenirs / Ecosystem
 (function(){
   var nav=document.getElementById('nav');
   var links=nav.querySelectorAll('a');
@@ -416,7 +459,7 @@ ul.plain{padding-left:18px;font-size:14.5px;display:grid;gap:8px}
   }
   function route(){
     var h=(location.hash||'#overview').slice(1);
-    if(['overview','concept','souvenirs'].indexOf(h)===-1) h='overview';
+    if(['overview','concept','souvenirs','ecosystem'].indexOf(h)===-1) h='overview';
     show(h);
   }
   links.forEach(function(a){a.addEventListener('click',function(){location.hash=a.getAttribute('href').slice(1)})});
@@ -676,6 +719,7 @@ import { RoundedBoxGeometry } from './assets/three/RoundedBoxGeometry.js';
     robot.position.set(Math.sin(angle)*radius,0,Math.cos(angle)*radius);
     robot.rotation.y=angle;
     robot.userData.baseRotation=angle;
+    robot.userData.spin=0;
     robot.scale.setScalar(0.78);
     ringGroup.add(robot);
     robots.push(robot);
@@ -690,17 +734,18 @@ import { RoundedBoxGeometry } from './assets/three/RoundedBoxGeometry.js';
   var rotation=0;
   var targetRotation=0;
 
-  function setFacing(back){
-    isBack=back;
+  function applyRotations(){
     robots.forEach(function(r,idx){
-      if(idx===focused){
-        r.rotation.y=r.userData.baseRotation+(back?Math.PI:0);
-      }else{
-        r.rotation.y=r.userData.baseRotation;
-      }
+      var extra=(idx===focused&&isBack)?Math.PI:0;
+      r.rotation.y=r.userData.baseRotation+(r.userData.spin||0)+extra;
     });
   }
 
+  function setFacing(back){
+    isBack=back;
+    robots.forEach(function(r){ if(r.userData.spin) r.userData.spin=0; });
+    applyRotations();
+  }
   function focus(i){
     focused=i;
     isBack=false;
@@ -722,17 +767,47 @@ import { RoundedBoxGeometry } from './assets/three/RoundedBoxGeometry.js';
   backBtn.onclick=function(){ auto=false; autoBtn.classList.add('ghost'); setFacing(true); };
   frontBtn.onclick=function(){ setFacing(false); };
 
+  var raycaster=new THREE.Raycaster();
+  var ndc=new THREE.Vector2();
+  var dragRobot=null, spinStart=0, spinStartX=0;
+
+  function pickRobot(e){
+    var rect=stage.getBoundingClientRect();
+    ndc.x=((e.clientX-rect.left)/rect.width)*2-1;
+    ndc.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(ndc,camera);
+    var hits=raycaster.intersectObjects(robots,true);
+    if(!hits.length) return null;
+    var o=hits[0].object;
+    while(o&&robots.indexOf(o)===-1) o=o.parent;
+    return o||null;
+  }
+
   stage.addEventListener('pointerdown',function(e){
-    drag=true; auto=false; autoBtn.classList.add('ghost');
-    startX=e.clientX; startTarget=targetRotation; stage.setPointerCapture(e.pointerId);
+    auto=false; autoBtn.classList.add('ghost');
+    var hit=pickRobot(e);
+    if(hit){
+      dragRobot=hit; spinStartX=e.clientX; spinStart=hit.userData.spin||0;
+      var i=robots.indexOf(hit); if(i>=0){ focused=i; }
+      stage.style.cursor='grab';
+    }else{
+      drag=true; startX=e.clientX; startTarget=targetRotation;
+    }
+    stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove',function(e){
+    if(dragRobot){
+      dragRobot.userData.spin=spinStart+(e.clientX-spinStartX)*0.012;
+      applyRotations();
+      return;
+    }
     if(!drag) return;
     var dx=e.clientX-startX;
     targetRotation=startTarget+(dx*0.005);
   });
-  stage.addEventListener('pointerup',function(){ drag=false; });
-  stage.addEventListener('pointercancel',function(){ drag=false; });
+  function endDrag(){ drag=false; dragRobot=null; stage.style.cursor=''; }
+  stage.addEventListener('pointerup',endDrag);
+  stage.addEventListener('pointercancel',endDrag);
 
   function resize(){
     var rect=stage.getBoundingClientRect();
@@ -751,6 +826,7 @@ import { RoundedBoxGeometry } from './assets/three/RoundedBoxGeometry.js';
     if(auto) targetRotation-=0.002;
     rotation+= (targetRotation-rotation)*0.12;
     ringGroup.rotation.y=rotation;
+    applyRotations();
     renderer.render(scene,camera);
     requestAnimationFrame(animate);
   }

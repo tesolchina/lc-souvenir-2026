@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo · 360° souvenir view</title>
+<style>
+  :root{ --bg:#FBEDD0; --ink:#181311; --mut:#6E655C; --card:#FFFDF6; --line:#EADCC0; --red:#C70D27; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--ink); font-family:"Helvetica Neue",Arial,"Noto Sans",sans-serif; min-height:100vh; overflow:hidden; }
+  header{ padding:22px 28px 6px; display:flex; align-items:center; gap:14px; }
+  header img{ height:34px; }
+  h1{ font-size:19px; letter-spacing:-.2pt; }
+  header .sub{ font-size:11px; color:var(--mut); margin-left:auto; }
+
+  #stage{ position:relative; height:62vh; margin-top:2vh; perspective:1100px; }
+  #ring{ position:absolute; left:50%; top:50%; transform-style:preserve-3d; }
+  .card{ position:absolute; left:0; top:0; width:240px; height:300px; margin:-150px 0 0 -120px;
+         background:var(--card); border:1px solid var(--line); border-radius:14px;
+         box-shadow:0 10px 28px rgba(80,60,30,.14); transform-style:preserve-3d;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+         transition:opacity .25s, filter .25s; cursor:grab; }
+  .card img{ width:188px; height:200px; object-fit:contain; border-radius:8px; }
+  .card .nm{ font-size:12.5pt; font-weight:700; }
+  .card .tg{ font-size:9.5pt; color:var(--mut); }
+  .card .tg b{ color:var(--red); }
+
+  #label{ position:absolute; left:0; right:0; bottom:16px; text-align:center; }
+  #label .big{ font-size:15pt; font-weight:700; }
+  #label .small{ font-size:11pt; color:var(--mut); margin-top:3px; }
+  #hint{ position:fixed; right:22px; bottom:16px; font-size:10px; color:var(--mut); }
+  #dots{ position:fixed; left:50%; bottom:44px; transform:translateX(-50%); display:flex; gap:7px; }
+  #dots i{ width:7px; height:7px; border-radius:50%; background:#D8C7A6; }
+  #dots i.on{ background:var(--red); }
+  @media (max-width:700px){
+    .card{ width:180px; height:230px; margin:-115px 0 0 -90px; }
+    .card img{ width:140px; height:150px; }
+    header .sub{ display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/tt-echo-front.png" alt="Echo">
+  <h1>Echo · 360° souvenir view</h1>
+  <span class="sub">HKBU Language Centre · competition entry 2026</span>
+</header>
+
+<div id="stage">
+  <div id="ring">
+    <div class="card" data-sub="The mascot: clean front, two-dot face, red ear pods, red book.">
+      <img src="assets/tt-echo-front.png" alt="Echo front"><div class="nm">Echo — front</div><div class="tg">Mascot</div>
+    </div>
+    <div class="card" data-sub="The unbroken official lockup sits on the back panel; the front stays clean.">
+      <img src="assets/tt-echo-back.png" alt="Echo back"><div class="nm">Echo — back</div><div class="tg">Lockup panel</div>
+    </div>
+    <div class="card" data-sub="Matte resin on a walnut base, wooden box; lockup engraved on the lid. HK$350–550.">
+      <img src="assets/tt-figurine.jpg" alt="Desk figurine"><div class="nm">Desk figurine</div><div class="tg"><b>Premium</b> · formal gift</div>
+    </div>
+    <div class="card" data-sub="Recline desktop holder, phone leaning back at a slope; Echo on the base. HK$25–40.">
+      <img src="assets/tt-stand.jpg" alt="Phone stand"><div class="nm">Recline phone stand</div><div class="tg">Student</div>
+    </div>
+    <div class="card" data-sub="11 oz matte white, Echo + one bilingual line. HK$45–70.">
+      <img src="assets/tt-mug.jpg" alt="Ceramic mug"><div class="nm">Ceramic mug</div><div class="tg">Student</div>
+    </div>
+    <div class="card" data-sub="Holds the Octopus card and student ID; lockup on the back panel. HK$40–60.">
+      <img src="assets/tt-sleeve.jpg" alt="Card holder"><div class="nm">Card holder + lanyard</div><div class="tg">Student</div>
+    </div>
+    <div class="card" data-sub="Eight die-cut stickers, four poses × two lines; lockup at the sheet header. HK$12–20.">
+      <img src="assets/tt-sheet.jpg" alt="Sticker sheet"><div class="nm">Sticker sheet</div><div class="tg">Student</div>
+    </div>
+  </div>
+  <div id="label">
+    <div class="big" id="l-name"></div>
+    <div class="small" id="l-sub"></div>
+  </div>
+</div>
+<div id="dots"></div>
+<div id="hint">drag to rotate · 360°</div>
+
+<script>
+const cards = Array.from(document.querySelectorAll(".card"));
+const ITEMS = cards.map(c => ({ nm: c.querySelector(".nm").textContent, sub: c.dataset.sub }));
+const N = ITEMS.length, STEP = 360 / N;
+const ring = document.getElementById("ring");
+const dots = ITEMS.map(() => { const d=document.createElement("i"); document.getElementById("dots").appendChild(d); return d; });
+
+let angle = 0, dragging = false, lastX = 0, idle = 0, radius = 300;
+function radiusNow(){ return Math.min(300, Math.max(210, window.innerWidth * 0.34)); }
+
+function layout(){
+  radius = radiusNow();
+  ITEMS.forEach((it, i) => {
+    const a = (i * STEP - angle) * Math.PI / 180;
+    cards[i].style.transform = `rotateY(${i*STEP - angle}deg) translateZ(${radius}px)`;
+    const rel = Math.abs(((i*STEP - angle) % 360 + 540) % 360 - 180);
+    const on = rel < 28;
+    cards[i].style.opacity = on ? 1 : 0.45;
+    cards[i].style.filter = on ? "none" : "saturate(.7)";
+    cards[i].style.zIndex = Math.round(1000 - rel);
+    dots[i].classList.toggle("on", on);
+    if (on) { document.getElementById("l-name").textContent = it.nm; document.getElementById("l-sub").textContent = it.sub; }
+  });
+}
+
+const stage = document.getElementById("stage");
+function down(x){ dragging = true; lastX = x; idle = 0; }
+function move(x){ if(!dragging) return; angle -= (x - lastX) * 0.35; lastX = x; idle = 0; layout(); }
+function up(){ dragging = false; }
+stage.addEventListener("pointerdown", e => down(e.clientX));
+stage.addEventListener("pointermove", e => move(e.clientX));
+window.addEventListener("pointerup", up);
+stage.addEventListener("touchmove", e => { if(e.touches[0]) move(e.touches[0].clientX); }, {passive:true});
+
+function tick(){
+  if(!dragging){ idle += 1; if(idle > 150) angle += 0.12; }
+  layout();
+  requestAnimationFrame(tick);
+}
+tick();
+window.addEventListener("resize", layout);
+</script>
+</body>
+</html>

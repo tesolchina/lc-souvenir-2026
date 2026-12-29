@@ -144,6 +144,7 @@ ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
 
 const M = {
   cream:  new THREE.MeshStandardMaterial({ color: 0xF3E9D2, roughness: 0.85 }),
+  beige:  new THREE.MeshStandardMaterial({ color: 0xEFE3C8, roughness: 0.85 }),
   white:  new THREE.MeshStandardMaterial({ color: 0xFFFDF6, roughness: 0.8  }),
   red:    new THREE.MeshStandardMaterial({ color: 0xC70D27, roughness: 0.7  }),
   walnut: new THREE.MeshStandardMaterial({ color: 0x7A5A3C, roughness: 0.8  }),
@@ -152,6 +153,7 @@ const M = {
 };
 function box(w,h,d,mat,r=0.04){ return new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r), mat); }
 function cyl(rt,rb,h,mat,seg=32){ return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat); }
+function sph(r,mat,sx=1,sy=1,sz=1){ const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat); m.scale.set(sx,sy,sz); return m; }
 function decal(tex,w,h,x,y,z,ry=0){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
     new THREE.MeshStandardMaterial({ map:tex, transparent:true, alphaTest:0.06, roughness:0.85 }));
@@ -161,10 +163,53 @@ function shadowed(g){ g.traverse(o=>{ if(o.isMesh && !o.material.transparent) o.
 
 function buildFigurine(){
   const g = new THREE.Group();
-  const base = box(0.72,0.12,0.5,M.walnut,0.04); base.position.y = 0.06; g.add(base);
-  const body = box(0.50,0.80,0.36,M.cream,0.10); body.position.y = 0.52; g.add(body);
-  g.add(decal(echoTex,0.42,0.65,0,0.52,0.185));
-  g.add(decal(backTex,0.42,0.65,0,0.52,-0.185,Math.PI));
+  // walnut display base
+  const base = box(0.66,0.10,0.46,M.walnut,0.04); base.position.y = 0.05; g.add(base);
+
+  // legs + feet
+  const legL = box(0.09,0.18,0.09,M.cream,0.03); legL.position.set(-0.09,0.21,0); g.add(legL);
+  const legR = box(0.09,0.18,0.09,M.cream,0.03); legR.position.set(0.09,0.21,0); g.add(legR);
+  const footL = box(0.14,0.08,0.19,M.cream,0.03); footL.position.set(-0.09,0.12,0.03); g.add(footL);
+  const footR = box(0.14,0.08,0.19,M.cream,0.03); footR.position.set(0.09,0.12,0.03); g.add(footR);
+
+  // torso + belly panel
+  const torso = box(0.34,0.34,0.24,M.cream,0.08); torso.position.y = 0.47; g.add(torso);
+  const belly = box(0.24,0.20,0.02,M.beige,0.03); belly.position.set(0,0.47,0.125); g.add(belly);
+
+  // neck
+  const neck = cyl(0.07,0.07,0.06,M.charcoal); neck.position.y = 0.66; g.add(neck);
+
+  // head shell
+  const head = sph(0.21,M.cream,1.12,0.98,0.92); head.position.y = 0.86; g.add(head);
+  const face = box(0.28,0.22,0.04,M.beige,0.05); face.position.set(0,0.86,0.145); g.add(face);
+  const eyeL = sph(0.03,M.charcoal); eyeL.position.set(-0.07,0.87,0.172); g.add(eyeL);
+  const eyeR = sph(0.03,M.charcoal); eyeR.position.set(0.07,0.87,0.172); g.add(eyeR);
+
+  // red ear pads
+  const earL = cyl(0.075,0.075,0.06,M.red); earL.rotation.z = Math.PI/2; earL.position.set(-0.22,0.86,0); g.add(earL);
+  const earR = cyl(0.075,0.075,0.06,M.red); earR.rotation.z = Math.PI/2; earR.position.set(0.22,0.86,0); g.add(earR);
+
+  // antenna + red speech bubble
+  const ant = cyl(0.012,0.012,0.12,M.charcoal); ant.position.set(0.02,1.06,0); g.add(ant);
+  const bubble = box(0.20,0.13,0.06,M.red,0.03); bubble.position.set(0.02,1.15,0); g.add(bubble);
+  const bd1 = sph(0.018,M.white); bd1.position.set(-0.03,1.15,0.035); g.add(bd1);
+  const bd2 = sph(0.018,M.white); bd2.position.set(0.05,1.15,0.035); g.add(bd2);
+
+  // arms: right waving up, left holding book
+  const shR = sph(0.055,M.cream); shR.position.set(0.20,0.56,0); g.add(shR);
+  const armR = cyl(0.038,0.038,0.22,M.cream); armR.position.set(0.27,0.64,0); armR.rotation.z = -1.0; g.add(armR);
+  const handR = sph(0.055,M.white); handR.position.set(0.32,0.75,0); g.add(handR);
+
+  const shL = sph(0.055,M.cream); shL.position.set(-0.20,0.56,0); g.add(shL);
+  const armL = cyl(0.038,0.038,0.22,M.cream); armL.position.set(-0.25,0.50,0.06); armL.rotation.z = 0.6; g.add(armL);
+  const handL = sph(0.055,M.white); handL.position.set(-0.20,0.45,0.16); g.add(handL);
+
+  // open book held to chest
+  const book = box(0.18,0.15,0.05,M.red,0.015); book.position.set(-0.05,0.47,0.16); book.rotation.z = 0.08; book.rotation.y = -0.1; g.add(book);
+
+  // back plaque with LC lockup
+  const plaque = box(0.30,0.18,0.02,M.beige,0.03); plaque.position.set(0,0.47,-0.125); g.add(plaque);
+  g.add(decal(logoTex,0.26,0.082,0,0.47,-0.138,Math.PI));
   return shadowed(g);
 }
 function buildMug(){
@@ -176,6 +221,7 @@ function buildMug(){
   const patch = new THREE.Mesh(new THREE.CylinderGeometry(0.505,0.465,0.78,24,1,true,-0.55,1.10),
     new THREE.MeshStandardMaterial({ map:echoTex, transparent:true, alphaTest:0.06, roughness:0.85, side:THREE.DoubleSide }));
   patch.position.y = 0.55; g.add(patch);
+  g.add(decal(logoTex,0.30,0.095,0,0.55,-0.47,Math.PI));
   return shadowed(g);
 }
 function buildStand(){

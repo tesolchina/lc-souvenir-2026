@@ -40,7 +40,7 @@
   <div id="tabs">
     <button data-key="figurine" class="on">Desk figurine</button>
     <button data-key="mug">Ceramic mug</button>
-    <button data-key="stand">Recline stand</button>
+    <button data-key="stand">Folio stand</button>
     <button data-key="sleeve">Card holder</button>
     <button data-key="case">Case + charm</button>
   </div>
@@ -180,10 +180,22 @@ function buildMug(){
 }
 function buildStand(){
   const g = new THREE.Group();
-  const base = box(1.0,0.16,0.72,M.cream,0.05); base.position.y = 0.08; g.add(base);
-  const rest = box(1.0,0.40,0.12,M.cream,0.05); rest.position.set(0,0.30,-0.26); rest.rotation.x = -0.18; g.add(rest);
-  const phone = box(0.60,1.05,0.05,M.charcoal,0.03); phone.position.set(0,0.62,-0.05); phone.rotation.x = -0.28; g.add(phone);
-  g.add(decal(echoTex,0.38,0.38,0,0.12,0.365));
+  // base that folds out flat
+  const base = box(0.66,0.06,0.40,M.cream,0.03); base.position.y = 0.03; g.add(base);
+  // rear reclining panel: phone slots in and leans against it
+  const back = box(0.66,0.96,0.05,M.cream,0.03);
+  back.position.set(0,0.50,-0.13); back.rotation.x = 0.26; g.add(back);
+  // front printed cover, near vertical
+  const front = box(0.66,0.96,0.05,M.white,0.03);
+  front.position.set(0,0.50,0.15); front.rotation.x = -0.05; g.add(front);
+  // top flap lip over the cover
+  const flap = box(0.66,0.10,0.05,M.white,0.03);
+  flap.position.set(0,0.96,0.16); flap.rotation.x = -0.05; g.add(flap);
+  // phone resting on the rear panel
+  const phone = box(0.52,0.88,0.04,M.charcoal,0.03);
+  phone.position.set(0,0.52,-0.04); phone.rotation.x = 0.26; g.add(phone);
+  g.add(decal(echoTex,0.44,0.66,0,0.50,0.178));
+  g.add(decal(logoTex,0.36,0.114,0,0.50,-0.158,Math.PI));
   return shadowed(g);
 }
 function buildSleeve(){
@@ -212,7 +224,7 @@ const BUILDERS = { figurine: buildFigurine, mug: buildMug, stand: buildStand, sl
 const INFO = {
   figurine: ["Desk figurine · premium", "Matte resin Echo on a walnut base, wooden box; the lockup is engraved on the lid."],
   mug:      ["Ceramic mug", "11 oz matte white, Echo + one bilingual line. The cheapest way to be on someone's desk every morning."],
-  stand:    ["Recline phone stand", "Desktop holder, phone leaning back at a slope; Echo on the weighted base."],
+  stand:    ["Foldable folio stand", "Book-style desktop stand; the phone slots into the rear slot and reclines, Echo printed on the front cover."],
   sleeve:   ["Card holder + lanyard", "Holds the Octopus card and student ID; the lockup sits on the back panel."],
   case:     ["Case + charm keychain", "Slim matte case, matching acrylic Echo charm on a silver ring and strap."],
 };

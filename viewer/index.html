@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo · 3D souvenir viewer</title>
+<style>
+  :root{ --bg:#FBEDD0; --ink:#181311; --mut:#6E655C; --card:#FFFDF6; --line:#EADCC0; --red:#C70D27; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{ background:var(--bg); color:var(--ink); font-family:"Helvetica Neue",Arial,"Noto Sans",sans-serif; overflow:hidden; }
+  header{ padding:18px 26px 4px; display:flex; align-items:baseline; gap:14px; }
+  h1{ font-size:18px; }
+  header .sub{ font-size:11px; color:var(--mut); margin-left:auto; }
+  #stage{ position:relative; height:calc(100vh - 96px); }
+  canvas{ display:block; width:100%; height:100%; touch-action:none; }
+  #info{ position:absolute; left:26px; top:18px; max-width:320px; pointer-events:none; }
+  #info .big{ font-size:15pt; font-weight:700; }
+  #info .small{ font-size:11pt; color:var(--mut); margin-top:4px; line-height:1.45; }
+  #hint{ position:absolute; right:22px; bottom:16px; font-size:10px; color:var(--mut); }
+  #tabs{ position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #tabs button{ border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:12.5px;
+    padding:9px 14px; border-radius:999px; cursor:pointer; }
+  #tabs button.on{ background:var(--red); border-color:var(--red); color:#fff; }
+  @media (max-width:700px){ #info{ max-width:220px; } header .sub{ display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Echo · 3D souvenir viewer</h1>
+  <span class="sub">HKBU Language Centre · competition entry 2026</span>
+</header>
+
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="info">
+    <div class="big" id="l-name"></div>
+    <div class="small" id="l-sub"></div>
+  </div>
+  <div id="tabs">
+    <button data-key="figurine" class="on">Desk figurine</button>
+    <button data-key="mug">Ceramic mug</button>
+    <button data-key="stand">Recline stand</button>
+    <button data-key="sleeve">Card holder</button>
+    <button data-key="case">Case + charm</button>
+  </div>
+  <div id="hint">drag to rotate any angle · scroll / pinch to zoom</div>
+</div>
+
+<!-- textures kept in static markup so the deploy packer collects them -->
+<img id="tex-echo" src="assets/echo.png" alt="" style="display:none">
+<img id="tex-back" src="assets/echo-back.png" alt="" style="display:none">
+<img id="tex-logo" src="assets/logo-transparent.png" alt="" style="display:none">
+
+<script type="module">
+import * as THREE from './assets/three/three.module.js';
+import { RoundedBoxGeometry } from './assets/three/RoundedBoxGeometry.js';
+
+const TEX = {
+  echo: document.getElementById('tex-echo').src,
+  back: document.getElementById('tex-back').src,
+  logo: document.getElementById('tex-logo').src,
+};
+const texLoader = new THREE.TextureLoader();
+function loadTex(u){ const t = texLoader.load(u); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const echoTex = loadTex(TEX.echo), backTex = loadTex(TEX.back), logoTex = loadTex(TEX.logo);
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
+
+scene.add(new THREE.HemisphereLight(0xfff6e6, 0xd8c7a6, 0.95));
+const key = new THREE.DirectionalLight(0xffffff, 1.15);
+key.position.set(3, 5, 4); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35);
+fill.position.set(-3, 2, -2); scene.add(fill);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20),
+  new THREE.ShadowMaterial({ opacity: 0.14 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const M = {
+  cream:  new THREE.MeshStandardMaterial({ color: 0xF3E9D2, roughness: 0.85 }),
+  white:  new THREE.MeshStandardMaterial({ color: 0xFFFDF6, roughness: 0.8  }),
+  red:    new THREE.MeshStandardMaterial({ color: 0xC70D27, roughness: 0.7  }),
+  walnut: new THREE.MeshStandardMaterial({ color: 0x7A5A3C, roughness: 0.8  }),
+  charcoal:new THREE.MeshStandardMaterial({ color: 0x2B2B2B, roughness: 0.6  }),
+  metal:  new THREE.MeshStandardMaterial({ color: 0xC9CDD2, metalness: 0.6, roughness: 0.35 }),
+};
+function box(w,h,d,mat,r=0.04){ return new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r), mat); }
+function cyl(rt,rb,h,mat,seg=32){ return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat); }
+function decal(tex,w,h,x,y,z,ry=0){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({ map:tex, transparent:true, alphaTest:0.06, roughness:0.85 }));
+  m.position.set(x,y,z); m.rotation.y = ry; return m;
+}
+function shadowed(g){ g.traverse(o=>{ if(o.isMesh && !o.material.transparent) o.castShadow = true; }); return g; }
+
+function buildFigurine(){
+  const g = new THREE.Group();
+  const base = box(0.72,0.12,0.5,M.walnut,0.04); base.position.y = 0.06; g.add(base);
+  const body = box(0.50,0.80,0.36,M.cream,0.10); body.position.y = 0.52; g.add(body);
+  g.add(decal(echoTex,0.42,0.65,0,0.52,0.185));
+  g.add(decal(backTex,0.42,0.65,0,0.52,-0.185,Math.PI));
+  return shadowed(g);
+}
+function buildMug(){
+  const g = new THREE.Group();
+  const body = cyl(0.50,0.46,1.05,M.cream); body.position.y = 0.525; g.add(body);
+  const inner = cyl(0.43,0.43,0.03,M.charcoal); inner.position.y = 1.03; g.add(inner);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.30,0.07,12,24,Math.PI), M.cream);
+  handle.position.set(-0.50,0.55,0); handle.rotation.z = Math.PI/2; g.add(handle);
+  const patch = new THREE.Mesh(new THREE.CylinderGeometry(0.505,0.465,0.78,24,1,true,-0.55,1.10),
+    new THREE.MeshStandardMaterial({ map:echoTex, transparent:true, alphaTest:0.06, roughness:0.85, side:THREE.DoubleSide }));
+  patch.position.y = 0.55; g.add(patch);
+  return shadowed(g);
+}
+function buildStand(){
+  const g = new THREE.Group();
+  const base = box(1.0,0.16,0.72,M.cream,0.05); base.position.y = 0.08; g.add(base);
+  const rest = box(1.0,0.40,0.12,M.cream,0.05); rest.position.set(0,0.30,-0.26); rest.rotation.x = -0.18; g.add(rest);
+  const phone = box(0.60,1.05,0.05,M.charcoal,0.03); phone.position.set(0,0.62,-0.05); phone.rotation.x = -0.28; g.add(phone);
+  g.add(decal(echoTex,0.38,0.38,0,0.12,0.365));
+  return shadowed(g);
+}
+function buildSleeve(){
+  const g = new THREE.Group();
+  const holder = box(0.50,0.78,0.08,M.cream,0.04); holder.position.y = 0.45; g.add(holder);
+  g.add(decal(echoTex,0.40,0.62,0,0.45,0.045));
+  g.add(decal(logoTex,0.34,0.108,0,0.45,-0.045,Math.PI));
+  const strapL = box(0.06,0.70,0.02,M.red,0.01); strapL.position.set(-0.16,0.95,0); strapL.rotation.z = 0.25; g.add(strapL);
+  const strapR = box(0.06,0.70,0.02,M.red,0.01); strapR.position.set(0.16,0.95,0); strapR.rotation.z = -0.25; g.add(strapR);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.08,0.015,10,20), M.metal); ring.position.y = 1.28; g.add(ring);
+  return shadowed(g);
+}
+function buildCase(){
+  const g = new THREE.Group();
+  const shell = box(0.62,1.16,0.09,M.cream,0.06); shell.position.y = 0.60; g.add(shell);
+  g.add(decal(echoTex,0.50,0.77,0,0.60,-0.052,Math.PI));
+  const charm = box(0.28,0.34,0.03,M.cream,0.03); charm.position.set(0.42,0.36,0); g.add(charm);
+  g.add(decal(echoTex,0.22,0.34,0.42,0.36,-0.018,Math.PI));
+  const cring = new THREE.Mesh(new THREE.TorusGeometry(0.07,0.012,10,20), M.metal); cring.position.set(0.42,0.60,0); g.add(cring);
+  const strap = box(0.05,0.40,0.02,M.cream,0.01); strap.position.set(0.42,0.78,0); g.add(strap);
+  g.rotation.y = Math.PI;
+  return shadowed(g);
+}
+
+const BUILDERS = { figurine: buildFigurine, mug: buildMug, stand: buildStand, sleeve: buildSleeve, case: buildCase };
+const INFO = {
+  figurine: ["Desk figurine · premium", "Matte resin Echo on a walnut base, wooden box; the lockup is engraved on the lid."],
+  mug:      ["Ceramic mug", "11 oz matte white, Echo + one bilingual line. The cheapest way to be on someone's desk every morning."],
+  stand:    ["Recline phone stand", "Desktop holder, phone leaning back at a slope; Echo on the weighted base."],
+  sleeve:   ["Card holder + lanyard", "Holds the Octopus card and student ID; the lockup sits on the back panel."],
+  case:     ["Case + charm keychain", "Slim matte case, matching acrylic Echo charm on a silver ring and strap."],
+};
+
+let current = null;
+function show(key){
+  if (current) scene.remove(current);
+  current = BUILDERS[key](); scene.add(current);
+  document.getElementById('l-name').textContent = INFO[key][0];
+  document.getElementById('l-sub').textContent = INFO[key][1];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.key === key));
+}
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.key)));
+
+// ---- orbit controls (free angle, zoom) ----
+let theta = 0.55, phi = 1.12, radius = 2.7;
+function placeCamera(){
+  camera.position.set(
+    radius * Math.sin(phi) * Math.sin(theta),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.cos(theta));
+  camera.lookAt(0, 0.5, 0);
+}
+let dragging = false, lx = 0, ly = 0;
+const cv = document.getElementById('c');
+cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  theta -= (e.clientX - lx) * 0.008;
+  phi   -= (e.clientY - ly) * 0.008;
+  phi = Math.max(0.25, Math.min(Math.PI - 0.25, phi));
+  lx = e.clientX; ly = e.clientY;
+});
+window.addEventListener('pointerup', () => dragging = false);
+cv.addEventListener('wheel', e => { e.preventDefault(); radius *= (1 + e.deltaY * 0.001); radius = Math.max(1.4, Math.min(5, radius)); }, { passive: false });
+// pinch
+let pinch = 0;
+cv.addEventListener('touchmove', e => {
+  if (e.touches.length === 2){
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (pinch) radius *= pinch / d;
+    radius = Math.max(1.4, Math.min(5, radius)); pinch = d;
+  }
+}, { passive: true });
+cv.addEventListener('touchend', () => pinch = 0);
+
+function resize(){
+  const w = cv.clientWidth, h = cv.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize(); show('figurine');
+
+function tick(){
+  placeCamera();
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

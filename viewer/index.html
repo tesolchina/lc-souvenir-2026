@@ -52,8 +52,12 @@
 <img id="tex-back" src="assets/echo-back.png" alt="" style="display:none">
 <img id="tex-logo" src="assets/logo-transparent.png" alt="" style="display:none">
 
+<script type="importmap">
+{ "imports": { "three": "./assets/three/three.module.js" } }
+</script>
 <script type="module">
 import * as THREE from './assets/three/three.module.js';
+import { GLTFLoader } from './assets/three/loaders/GLTFLoader.js';
 
 const _tempNormal = new THREE.Vector3();
 function getUv( faceDirVector, normal, uvAxis, projectionAxis, radius, sideLength ) {
@@ -161,55 +165,31 @@ function decal(tex,w,h,x,y,z,ry=0){
 }
 function shadowed(g){ g.traverse(o=>{ if(o.isMesh && !o.material.transparent) o.castShadow = true; }); return g; }
 
+const gltfLoader = new GLTFLoader();
+let echoModel = null;
+function normalizeEcho(obj, targetH, floorY){
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const s = targetH / size.y;
+  obj.scale.setScalar(s);
+  obj.position.x -= center.x * s;
+  obj.position.z -= center.z * s;
+  obj.position.y = floorY - box.min.y * s;
+  obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
+}
+gltfLoader.load('assets/models/echo.glb', (g) => {
+  echoModel = g.scene;
+  normalizeEcho(echoModel, 1.25, 0.10);
+  if (current && current.userData.key === 'figurine') show('figurine');
+}, undefined, (e) => console.error('echo.glb failed', e));
+
 function buildFigurine(){
   const g = new THREE.Group();
+  g.userData.key = 'figurine';
   // walnut display base
   const base = box(0.66,0.10,0.46,M.walnut,0.04); base.position.y = 0.05; g.add(base);
-
-  // legs + feet
-  const legL = box(0.09,0.18,0.09,M.cream,0.03); legL.position.set(-0.09,0.21,0); g.add(legL);
-  const legR = box(0.09,0.18,0.09,M.cream,0.03); legR.position.set(0.09,0.21,0); g.add(legR);
-  const footL = box(0.14,0.08,0.19,M.cream,0.03); footL.position.set(-0.09,0.12,0.03); g.add(footL);
-  const footR = box(0.14,0.08,0.19,M.cream,0.03); footR.position.set(0.09,0.12,0.03); g.add(footR);
-
-  // torso + belly panel
-  const torso = box(0.34,0.34,0.24,M.cream,0.08); torso.position.y = 0.47; g.add(torso);
-  const belly = box(0.24,0.20,0.02,M.beige,0.03); belly.position.set(0,0.47,0.125); g.add(belly);
-
-  // neck
-  const neck = cyl(0.07,0.07,0.06,M.charcoal); neck.position.y = 0.66; g.add(neck);
-
-  // head shell
-  const head = sph(0.21,M.cream,1.12,0.98,0.92); head.position.y = 0.86; g.add(head);
-  const face = box(0.28,0.22,0.04,M.beige,0.05); face.position.set(0,0.86,0.145); g.add(face);
-  const eyeL = sph(0.03,M.charcoal); eyeL.position.set(-0.07,0.87,0.172); g.add(eyeL);
-  const eyeR = sph(0.03,M.charcoal); eyeR.position.set(0.07,0.87,0.172); g.add(eyeR);
-
-  // red ear pads
-  const earL = cyl(0.075,0.075,0.06,M.red); earL.rotation.z = Math.PI/2; earL.position.set(-0.22,0.86,0); g.add(earL);
-  const earR = cyl(0.075,0.075,0.06,M.red); earR.rotation.z = Math.PI/2; earR.position.set(0.22,0.86,0); g.add(earR);
-
-  // antenna + red speech bubble
-  const ant = cyl(0.012,0.012,0.12,M.charcoal); ant.position.set(0.02,1.06,0); g.add(ant);
-  const bubble = box(0.20,0.13,0.06,M.red,0.03); bubble.position.set(0.02,1.15,0); g.add(bubble);
-  const bd1 = sph(0.018,M.white); bd1.position.set(-0.03,1.15,0.035); g.add(bd1);
-  const bd2 = sph(0.018,M.white); bd2.position.set(0.05,1.15,0.035); g.add(bd2);
-
-  // arms: right waving up, left holding book
-  const shR = sph(0.055,M.cream); shR.position.set(0.20,0.56,0); g.add(shR);
-  const armR = cyl(0.038,0.038,0.22,M.cream); armR.position.set(0.27,0.64,0); armR.rotation.z = -1.0; g.add(armR);
-  const handR = sph(0.055,M.white); handR.position.set(0.32,0.75,0); g.add(handR);
-
-  const shL = sph(0.055,M.cream); shL.position.set(-0.20,0.56,0); g.add(shL);
-  const armL = cyl(0.038,0.038,0.22,M.cream); armL.position.set(-0.25,0.50,0.06); armL.rotation.z = 0.6; g.add(armL);
-  const handL = sph(0.055,M.white); handL.position.set(-0.20,0.45,0.16); g.add(handL);
-
-  // open book held to chest
-  const book = box(0.18,0.15,0.05,M.red,0.015); book.position.set(-0.05,0.47,0.16); book.rotation.z = 0.08; book.rotation.y = -0.1; g.add(book);
-
-  // back plaque with LC lockup
-  const plaque = box(0.30,0.18,0.02,M.beige,0.03); plaque.position.set(0,0.47,-0.125); g.add(plaque);
-  g.add(decal(logoTex,0.26,0.082,0,0.47,-0.138,Math.PI));
+  if (echoModel) g.add(echoModel.clone(true));
   return shadowed(g);
 }
 function buildMug(){
